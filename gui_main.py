@@ -1948,6 +1948,8 @@ class KleinArenaGUI:
                 save_player_silent(self.player)
             self.running = False
             return
+        if event.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN):
+            self.sfx.unlock_web_audio()
 
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
             pygame.display.toggle_fullscreen()

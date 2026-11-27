@@ -168,7 +168,9 @@ class SoundEngine:
 
             self._load_or_build_assets()
             self.available = True
-            self._start_loops()
+            self._web_audio_unlocked = (sys.platform != "emscripten")
+            if self._web_audio_unlocked:
+                self._start_loops()
             self._apply_live_volumes()
         except Exception:
             self.available = False
@@ -369,6 +371,14 @@ class SoundEngine:
                 cur = max(tgt, cur - dt * fade_speed)
             self.stem_gains[i] = cur
 
+        self._apply_live_volumes()
+
+    def unlock_web_audio(self):
+        """Startet Musik- & Ambience-Loops im Browser nach der ersten Benutzerinteraktion."""
+        if not self.available or getattr(self, "_web_audio_unlocked", True):
+            return
+        self._web_audio_unlocked = True
+        self._start_loops()
         self._apply_live_volumes()
 
     def _start_loops(self):

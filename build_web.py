@@ -29,6 +29,30 @@ def copy_runtime_assets(dst_assets):
             shutil.copy2(os.path.join(hero_src, fn), os.path.join(hero_dst, fn))
 
 
+def patch_web_index(index_path):
+    """Konfiguriert Canvas-Größe (1120x640), dunklen Hintergrund & sofortigen Start ohne hängendes Overlay."""
+    with open(index_path, "r", encoding="utf-8") as fh:
+        html = fh.read()
+
+    replacements = [
+        ('gui_divider : 2,', 'gui_divider : 1,'),
+        ('ume_block : 1,', 'ume_block : 0,'),
+        ('autorun : 0,', 'autorun : 1,'),
+        ('fb_ar   :  1.77,', 'fb_ar   :  1.75,'),
+        ('fb_width : "1280",', 'fb_width : "1120",'),
+        ('fb_height : "720"', 'fb_height : "640"'),
+        ('background-color:powderblue;', 'background-color: #05070c; overflow: hidden;'),
+        ('background: green;\n            color: blue;', 'background: #0d121b; color: #f6ca3a; border: 1px solid #38eaf0; border-radius: 8px;'),
+        ('width="1px"\nheight="1px"', 'width="1120px"\nheight="640px"'),
+        ('width: 100%;\n            height: 100%;', 'max-width: 100vw;\n            max-height: 100vh;\n            object-fit: contain;'),
+    ]
+    for old, new in replacements:
+        html = html.replace(old, new)
+
+    with open(index_path, "w", encoding="utf-8") as fh:
+        fh.write(html)
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="klein_arena_web_") as stage:
         for mod in ("game_data.py", "sprites.py", "sfx.py", "gui_main.py"):
@@ -43,8 +67,18 @@ def main():
 
         web_entry = (
             "import asyncio\n"
+            "import sys\n"
             "from gui_main import KleinArenaGUI\n\n"
             "async def main():\n"
+            "    if sys.platform == 'emscripten':\n"
+            "        import platform\n"
+            "        try:\n"
+            "            platform.window.infobox.style.display = 'none'\n"
+            "            platform.window.config.gui_divider = 1\n"
+            "            platform.window.window_resize()\n"
+            "        except Exception:\n"
+            "            pass\n"
+            "    await asyncio.sleep(0)\n"
             "    app = KleinArenaGUI(headless=False)\n"
             "    await app.run_async()\n\n"
             "asyncio.run(main())\n"
@@ -54,7 +88,17 @@ def main():
 
         copy_runtime_assets(os.path.join(stage, "assets"))
 
-        cmd = [sys.executable, "-m", "pygbag", "--build", "--title", "Klein Arena - Dungeon RPG", stage]
+        cmd = [
+            sys.executable,
+            "-m",
+            "pygbag",
+            "--build",
+            "--ume_block",
+            "0",
+            "--title",
+            "Klein Arena - Dungeon RPG",
+            stage,
+        ]
         print("Running:", " ".join(cmd))
         res = subprocess.run(cmd, check=False)
         if res.returncode != 0:
@@ -68,6 +112,7 @@ def main():
             shutil.rmtree(OUT_WEB)
         os.makedirs(os.path.dirname(OUT_WEB), exist_ok=True)
         shutil.copytree(built_web, OUT_WEB)
+        patch_web_index(os.path.join(OUT_WEB, "index.html"))
         print("WebAssembly build ready in:", OUT_WEB)
 
 
