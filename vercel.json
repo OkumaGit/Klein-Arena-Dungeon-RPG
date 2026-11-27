@@ -9,19 +9,11 @@
   "routes": [
     {
       "src": "/",
-      "dest": "/build/web/index.html",
-      "headers": {
-        "Cross-Origin-Opener-Policy": "same-origin",
-        "Cross-Origin-Embedder-Policy": "require-corp"
-      }
+      "dest": "/build/web/index.html"
     },
     {
       "src": "/(.*)",
-      "dest": "/build/web/$1",
-      "headers": {
-        "Cross-Origin-Opener-Policy": "same-origin",
-        "Cross-Origin-Embedder-Policy": "require-corp"
-      }
+      "dest": "/build/web/$1"
     }
   ]
 }
