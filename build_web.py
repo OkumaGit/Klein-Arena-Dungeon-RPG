@@ -67,9 +67,15 @@ def main():
             fh.write(eng_src)
 
         web_entry = (
+            "# /// script\n"
+            "# dependencies = [\n"
+            "#     'pygame-ce',\n"
+            "# ]\n"
+            "# ///\n"
             "import asyncio\n"
             "import sys\n"
-            "import traceback\n\n"
+            "import traceback\n"
+            "import pygame\n\n"
             "def _set_box(msg, is_err=False):\n"
             "    if sys.platform == 'emscripten':\n"
             "        import platform\n"
