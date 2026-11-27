@@ -1,14 +1,14 @@
 <html lang="en-us"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
 
 print("""
-Loading Klein Arena - Dungeon RPG from klein_arena_web_j1wdbn9x.apk
+Loading Klein Arena - Dungeon RPG from klein_arena_web_09u9xvxo.apk
     Pygbag Version : 0.9.3
     Template Version : 0.9.3
     Python  : 3.12
     CDN URL : https://pygame-web.github.io/cdn/0.9.3/
     Screen  : 1280x720
     Title   : Klein Arena - Dungeon RPG
-    Folder  : klein_arena_web_j1wdbn9x
+    Folder  : klein_arena_web_09u9xvxo
     Authors : pgw
     SPDX-License-Identifier: cookiecutter.spdx
 
@@ -23,28 +23,28 @@ from pathlib import Path
 # do not rename
 async def custom_site():
     import embed
-    platform.document.body.style.background = "#7f7f7f"
+    platform.document.body.style.background = "#05070c"
 
     platform.window.transfer.hidden = true
     platform.window.canvas.style.visibility = "visible"
 
 
-    bundle = "klein_arena_web_j1wdbn9x"
+    bundle = "klein_arena_web_09u9xvxo"
 
     # the C or js loader could do that but be explicit.
-    appdir = Path(f"/data/data/{bundle}") # /data/data/klein_arena_web_j1wdbn9x
+    appdir = Path(f"/data/data/{bundle}") # /data/data/klein_arena_web_09u9xvxo
     appdir.mkdir()
 
 
     # unpack filesystem from compressed archive into work dir
     if platform.window.location.host.find('.itch.zone')>0:
         import zipfile
-        async with platform.fopen("klein_arena_web_j1wdbn9x.apk", "rb") as archive:
+        async with platform.fopen("klein_arena_web_09u9xvxo.apk", "rb") as archive:
             with zipfile.ZipFile(archive) as zip_ref:
                 zip_ref.extractall(appdir.as_posix())
     else:
         import tarfile
-        async with platform.fopen("klein_arena_web_j1wdbn9x.tar.gz", "rb") as archive:
+        async with platform.fopen("klein_arena_web_09u9xvxo.tar.gz", "rb") as archive:
             tar = tarfile.open(fileobj=archive, mode="r:gz")
             tar.extractall(path=appdir.as_posix(), filter='tar')
             tar.close()
@@ -151,7 +151,7 @@ config = {
     gui_divider : 1,
     ume_block : 0,
     can_close : 0,
-    archive : "klein_arena_web_j1wdbn9x",
+    archive : "klein_arena_web_09u9xvxo",
     gui_debug : 2,
     cdn : "https://pygame-web.github.io/cdn/0.9.3/",
     autorun : 1,

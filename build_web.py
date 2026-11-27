@@ -42,6 +42,7 @@ def patch_web_index(index_path):
         ('fb_width : "1280",', 'fb_width : "1120",'),
         ('fb_height : "720"', 'fb_height : "640"'),
         ('background-color:powderblue;', 'background-color: #05070c; overflow: hidden;'),
+        ('platform.document.body.style.background = "#7f7f7f"', 'platform.document.body.style.background = "#05070c"'),
         ('background: green;\n            color: blue;', 'background: #0d121b; color: #f6ca3a; border: 1px solid #38eaf0; border-radius: 8px;'),
         ('width="1px"\nheight="1px"', 'width="1120px"\nheight="640px"'),
         ('width: 100%;\n            height: 100%;', 'max-width: 100vw;\n            max-height: 100vh;\n            object-fit: contain;'),
@@ -68,19 +69,42 @@ def main():
         web_entry = (
             "import asyncio\n"
             "import sys\n"
-            "from gui_main import KleinArenaGUI\n\n"
-            "async def main():\n"
+            "import traceback\n\n"
+            "def _set_box(msg, is_err=False):\n"
             "    if sys.platform == 'emscripten':\n"
             "        import platform\n"
             "        try:\n"
-            "            platform.window.infobox.style.display = 'none'\n"
-            "            platform.window.config.gui_divider = 1\n"
-            "            platform.window.window_resize()\n"
+            "            box = platform.window.infobox\n"
+            "            if msg is None:\n"
+            "                box.style.display = 'none'\n"
+            "            else:\n"
+            "                box.style.display = 'block'\n"
+            "                box.style.color = '#ff7788' if is_err else '#f6ca3a'\n"
+            "                box.innerText = msg\n"
             "        except Exception:\n"
-            "            pass\n"
+            "            pass\n\n"
+            "async def main():\n"
+            "    _set_box('Loading Klein Arena...')\n"
             "    await asyncio.sleep(0)\n"
-            "    app = KleinArenaGUI(headless=False)\n"
-            "    await app.run_async()\n\n"
+            "    try:\n"
+            "        from gui_main import KleinArenaGUI\n"
+            "        app = KleinArenaGUI(headless=False)\n"
+            "        app.render()\n"
+            "        _set_box(None)\n"
+            "        if sys.platform == 'emscripten':\n"
+            "            import platform\n"
+            "            try:\n"
+            "                platform.window.config.gui_divider = 1\n"
+            "                platform.window.window_resize()\n"
+            "            except Exception:\n"
+            "                pass\n"
+            "        await app.run_async()\n"
+            "    except Exception:\n"
+            "        err = traceback.format_exc()\n"
+            "        print(err)\n"
+            "        _set_box(err, is_err=True)\n"
+            "        while True:\n"
+            "            await asyncio.sleep(1)\n\n"
             "asyncio.run(main())\n"
         )
         with open(os.path.join(stage, "main.py"), "w", encoding="utf-8") as fh:
