@@ -18,7 +18,8 @@ audio_settings.json
 assets/reference/
 assets/Hero/Gemini_Generated_Image_*.jpg
 
-# Build outputs
-build/
+# Build outputs (keep build/web for Vercel static deployment)
+build/*
+!build/web/
 dist/
 .vercel/
